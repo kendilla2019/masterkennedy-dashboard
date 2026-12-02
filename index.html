@@ -888,11 +888,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         <div class="sub" style="margin-bottom:6px;">Add each week's payout as it comes in — the totals above automatically roll it up into whatever period you're viewing</div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:10px;" id="weeklyCommSummary"></div>
         <div class="edit-grid" style="grid-template-columns:1.2fr 1fr 1fr auto;align-items:end;">
-          <div class="field"><label>Week</label>
+          <div class="field"><label>Date</label>
             <div style="display:flex;gap:4px;align-items:center;">
-              <input type="week" id="weeklyComm_week" style="flex:1;min-width:0;">
-              <button type="button" class="btn secondary small" style="padding:6px 8px;font-size:11px;white-space:nowrap;" onclick="fillWeekField('weeklyComm_week',0)">This</button>
-              <button type="button" class="btn secondary small" style="padding:6px 8px;font-size:11px;white-space:nowrap;" onclick="fillWeekField('weeklyComm_week',-1)">Last</button>
+              <input type="date" id="weeklyComm_week" style="flex:1;min-width:0;">
+              <button type="button" class="btn secondary small" style="padding:6px 8px;font-size:11px;white-space:nowrap;" onclick="fillDateField('weeklyComm_week',0)">Today</button>
+              <button type="button" class="btn secondary small" style="padding:6px 8px;font-size:11px;white-space:nowrap;" onclick="fillDateField('weeklyComm_week',-1)">Yesterday</button>
             </div>
           </div>
           <div class="field"><label>Platform</label>
@@ -5179,7 +5179,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const cp = dashboardData.currentPeriod;
     const byPlat = { '22Win':0, 'Jolibet':0, '1xBet':0, 'Tab66':0, '747':0 };
     (dashboardData.mbSales.weeklyCommission || []).forEach(w => {
-      const weekDate = isoWeekToMonday(w.week);
+      const weekDate = weeklyCommDate(w);
       if(weekDate >= cp.start && weekDate <= cp.end){
         byPlat[w.platform] = (byPlat[w.platform] || 0) + w.amount;
       }
@@ -5679,9 +5679,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       ? `Received ${fmtPeso(receivedTotal)} · Pending ${fmtPeso(pendingTotal)}`
       : '';
     document.getElementById('weeklyCommList').innerHTML = s.weeklyCommission.length
-      ? [...s.weeklyCommission].reverse().map(w => `
+      ? [...s.weeklyCommission].sort((a,b)=>weeklyCommDate(b).localeCompare(weeklyCommDate(a))).map(w => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;background:var(--panel-2);margin-bottom:6px;">
-            <span style="font-size:13px;">${w.week} — ${w.platform}</span>
+            <span style="font-size:13px;">${w.date ? fmtLongDate(w.date) : 'Week of ' + fmtLongDate(isoWeekToMonday(w.week))} — ${w.platform}</span>
             <span style="display:flex;align-items:center;gap:10px;">
               <span style="font-weight:700;font-family:'IBM Plex Sans',sans-serif;">${fmtPeso(w.amount)}</span>
               <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;cursor:pointer;padding:3px 9px;border-radius:12px;background:${w.received?'rgba(95,191,122,.16)':'rgba(217,167,39,.16)'};color:${w.received?'#5fbf7a':'#f0d38a'};">
@@ -5723,12 +5723,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   async function addWeeklyCommission(){
-    const week = document.getElementById('weeklyComm_week').value;
+    const date = document.getElementById('weeklyComm_week').value;
+    const week = date ? getIsoWeek(new Date(date + 'T00:00:00')) : '';
     const platform = document.getElementById('weeklyComm_platform').value;
     const amount = clampNonNeg(parseCurrency(document.getElementById('weeklyComm_amount').value));
-    if(!week || amount <= 0){ alert('Please choose a week and enter a valid amount.'); return; }
+    if(!date || amount <= 0){ alert('Please choose a date and enter a valid amount.'); return; }
     const s = dashboardData.mbSales;
-    s.weeklyCommission.push({ id:'wc'+Date.now(), week, platform, amount, received:false });
+    s.weeklyCommission.push({ id:'wc'+Date.now(), date, week, platform, amount, received:false });
     try{ localStorage.setItem(DATA_KEY, JSON.stringify(dashboardData)); }catch(e){}
     document.getElementById('weeklyComm_amount').value = '';
     renderAll(); // weekly commission rolls into KPI cards, charts, and Overview too, not just Sales
@@ -7256,6 +7257,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   // Quick-fills any type="week" input with the current week (offset 0) or a prior week (offset -1, -2, ...)
+  function fillDateField(inputId, offsetDays){
+    const d = new Date(); d.setDate(d.getDate() + offsetDays);
+    document.getElementById(inputId).value = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function fmtLongDate(iso){
+    const d = new Date(iso + 'T00:00:00');
+    return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  }
+  function weeklyCommDate(w){ return w.date || isoWeekToMonday(w.week); }
   function fillWeekField(inputId, offset){
     const d = new Date();
     d.setDate(d.getDate() + offset*7);
