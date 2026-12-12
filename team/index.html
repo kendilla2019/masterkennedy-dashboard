@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Team Master Baccarat</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for a small content team
+   IDEA a baccarat table: green felt, gold trim, player blue / banker red chips as content types
+   PICTURE the live week board of content cards, plus each person's checklist with progress
+   COLOUR felt green ground, ivory cards, gold accent, chip colours for types
+   TYPE Archivo 800 + Inter
+   LAYOUT title row, daily tasks grid of people, then 7-day content board; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#0f4a37,#0a2a20);--felt2:light-dark(#13563f,#0f382b);--card:light-dark(#fbf8f0,#15201c);--ink:light-dark(#1b211e,#ecefe9);--mute:light-dark(#6b726d,#9aa59f);--on:#f4f1e6;--onm:#b9d3c6;--gold:#e0b44c;--line:light-dark(#e3ddcf,#26332d);--reel:#d6453d;--vlog:#2f6fe0;--video:#7a4fd0;--live:#e08a1e;--ok:#1f9a62}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--on);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1400px;margin:0 auto}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:700 24px/1.2 Archivo,sans-serif;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;border-bottom:2px solid var(--gold);padding-bottom:16px}
+.sub{color:var(--onm);font-size:15px;margin-top:6px}
+.status{font-size:14px;color:var(--gold)}
+.sec{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav b{font-weight:600;min-width:9em;text-align:center;white-space:nowrap}
+button,input,select{font:inherit}
+.btn{background:transparent;color:var(--on);border:1px solid color-mix(in srgb,var(--on) 35%,transparent);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.gold{background:var(--gold);color:#1b211e;border-color:var(--gold);font-weight:600}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.pc{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--gold)}
+.ph{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.pn{font:700 20px/1.2 Archivo,sans-serif}
+.pr{font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.cnt{font-size:13px;color:var(--mute);white-space:nowrap}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+li.t{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+li.t label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer}
+li.t input{width:20px;height:20px;accent-color:var(--ok);flex:none}
+li.t.d span{color:var(--mute);text-decoration:line-through}
+.tag{font-size:11px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px;line-height:1;padding:4px;min-width:28px}
+.x:hover{color:var(--reel)}
+.add{display:flex;gap:6px;flex-wrap:wrap}
+.add input[type=text]{flex:1 1 140px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:transparent;color:var(--ink);font-size:16px}
+.add label{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:4px}
+.add button{border:0;background:var(--ink);color:var(--card);border-radius:8px;padding:0 12px;min-height:38px;cursor:pointer}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:var(--felt2);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:220px;border:1px solid color-mix(in srgb,var(--gold) 25%,transparent)}
+.day.today{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.dh{display:flex;justify-content:space-between;align-items:baseline}
+.dh b{font:700 15px Archivo,sans-serif}.dh span{font-size:13px;color:var(--onm)}
+.cc{background:var(--card);color:var(--ink);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;border-left:5px solid var(--c)}
+.cc.posted{opacity:.6}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.chip{font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:1px 9px}
+.cn{font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.cm{font-size:13px;color:var(--mute)}
+.cc select{border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:4px 6px;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--onm)}
+.legend span{display:flex;gap:6px;align-items:center}.legend i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+form.cf{background:var(--card);color:var(--ink);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:14px;align-items:end}
+form.cf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+form.cf input,form.cf select{border:1px solid var(--line);border-radius:8px;padding:8px;background:transparent;color:var(--ink);font-size:16px;min-height:40px}
+form.cf button{min-height:40px;border:0;border-radius:8px;background:var(--gold);color:#1b211e;font-weight:600;cursor:pointer}
+.teamadd{display:flex;gap:8px;flex-wrap:wrap}
+.teamadd input{border:1px solid color-mix(in srgb,var(--on) 35%,transparent);background:transparent;color:var(--on);border-radius:10px;padding:8px 10px;font-size:16px;min-height:40px}
+.note{font-size:14px;color:var(--onm);margin-top:10px}
+@media(max-width:900px){.week{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}.day{min-height:0}}
+</style>
+</head>
+<body>
+
+<div class="band">
+<div class="top">
+<div><h1>Team Master Baccarat</h1><div class="sub">Daily tasks and this week's content, in one place for the whole team.</div></div>
+<div class="status" id="status">Connecting…</div>
+</div>
+
+<div class="sec"><h2>Daily tasks</h2>
+<div class="nav"><button class="btn" data-a="dprev" aria-label="Previous day">‹</button><b id="dlabel"></b><button class="btn" data-a="dnext" aria-label="Next day">›</button><button class="btn" data-a="dtoday">Today</button></div></div>
+<div class="people" id="people"></div>
+<div class="sec" style="margin-top:16px"><form class="teamadd" id="teamform"><input id="tname" type="text" placeholder="Name" required><input id="trole" type="text" placeholder="Role (e.g. Editor)"><button class="btn gold">Add team member</button></form></div>
+
+<div class="sec"><h2>Content this week</h2>
+<div class="nav"><button class="btn" data-a="wprev" aria-label="Previous week">‹</button><b id="wlabel"></b><button class="btn" data-a="wnext" aria-label="Next week">›</button><button class="btn" data-a="wtoday">This week</button></div></div>
+<div class="legend" id="legend"></div>
+<div class="week" id="week" style="margin-top:12px"></div>
+<form class="cf" id="cform">
+<label>Date<input id="cdate" type="date" required></label>
+<label>Type<select id="ctype"></select></label>
+<label style="grid-column:span 2">Title<input id="ctitle" type="text" placeholder="e.g. Bankroll rule reel" required></label>
+<label>Time<input id="ctime" type="time"></label>
+<label>Owner<select id="cowner"></select></label>
+<button>Add content</button>
+</form>
+<p class="note">Stages: Idea → Shoot → Edit → Ready → Posted. Anyone with this link can tick tasks and move cards; the page refreshes every 15 seconds.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SUPABASE_URL='https://lljdjeztpwxreywyodda.supabase.co';
+const SUPABASE_KEY='sb_publishable_YIdyGcgt7mVF9r1KPu8n-g_L1yh3znV';
+const TYPES={Reel:"--reel",Vlog:"--vlog",Video:"--video",Live:"--live"};
+const STAGES=["Idea","Shoot","Edit","Ready","Posted"];
+const S={team:[],routine:[],tasks:[],content:[],done:new Set()};
+let sb=null,day=new Date(),wk=new Date(),busy=false;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=(d,o)=>d.toLocaleDateString("en-PH",o);
+const sorted=a=>[...a].sort((x,y)=>(x.ord||0)-(y.ord||0)||String(x.name||x.title).localeCompare(y.name||y.title));
+const status=t=>$("status").textContent=t;
+const to12=t=>{const[h,m]=t.split(":").map(Number);return `${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`};
+
+$("legend").innerHTML=Object.entries(TYPES).map(([k,v])=>`<span style="--c:var(${v})"><i></i>${k}</span>`).join("");
+$("ctype").innerHTML=Object.keys(TYPES).map(k=>`<option>${k}</option>`).join("");
+
+function renderPeople(){
+  const d=iso(day);
+  $("dlabel").textContent=(d===iso(new Date())?"Today, ":"")+fmt(day,{weekday:"short",month:"short",day:"numeric"});
+  if(!S.team.length){$("people").innerHTML=`<div class="pc"><div class="pn">No team members yet</div><div class="empty">Add your first team member below, then give them their daily tasks.</div></div>`;return}
+  $("people").innerHTML=sorted(S.team).map(p=>{
+    const r=S.routine.filter(t=>t.person===p.id).map(t=>({...t,daily:1,isDone:S.done.has(d+"_"+t.id)}));
+    const o=S.tasks.filter(t=>t.person===p.id&&t.date===d).map(t=>({...t,isDone:!!t.done}));
+    const all=[...sorted(r),...o],n=all.filter(t=>t.isDone).length,pct=all.length?Math.round(n/all.length*100):0;
+    return `<div class="pc"><div class="ph"><div><div class="pn">${esc(p.name)}</div><div class="pr">${esc(p.role||"")}</div></div><button class="x" title="Remove ${esc(p.name)}" data-a="delp" data-id="${esc(p.id)}">×</button></div>
+    <div style="display:flex;gap:10px;align-items:center"><div class="bar" style="flex:1"><i style="width:${pct}%"></i></div><span class="cnt">${n}/${all.length} done</span></div>
+    <ul>${all.length?all.map(t=>`<li class="t${t.isDone?" d":""}"><label><input type="checkbox" ${t.isDone?"checked":""} data-a="${t.daily?"tickr":"ticko"}" data-id="${esc(t.id)}"><span>${esc(t.title)}</span></label>${t.daily?'<span class="tag">Daily</span>':""}<button class="x" title="Delete task" data-a="${t.daily?"delr":"delo"}" data-id="${esc(t.id)}">×</button></li>`).join(""):`<li class="empty">No tasks for this day.</li>`}</ul>
+    <form class="add" data-p="${esc(p.id)}"><input type="text" placeholder="Add a task" required><label><input type="checkbox" checked> Daily</label><button>Add</button></form></div>`}).join("");
+}
+
+function renderWeek(){
+  const s=new Date(wk);s.setHours(0,0,0,0);
+  const days=[...Array(7)].map((_,i)=>add(s,i)),t=iso(new Date());
+  $("wlabel").textContent=`${fmt(days[0],{month:"short",day:"numeric"})} – ${fmt(days[6],{month:"short",day:"numeric"})}`;
+  const names=Object.fromEntries(S.team.map(p=>[p.id,p.name]));
+  $("week").innerHTML=days.map(d=>{const k=iso(d);const items=S.content.filter(c=>c.date===k).sort((a,b)=>String(a.time||"99").localeCompare(String(b.time||"99")));
+    return `<div class="day${k===t?" today":""}"><div class="dh"><b>${fmt(d,{weekday:"short"})}</b><span>${fmt(d,{month:"short",day:"numeric"})}</span></div>
+    ${items.length?items.map(c=>`<div class="cc${c.stage==="Posted"?" posted":""}" style="--c:var(${TYPES[c.type]||"--gold"})"><div class="ct"><span class="chip">${esc(c.type)}</span><button class="x" title="Delete" data-a="delc" data-id="${esc(c.id)}">×</button></div>
+    <div class="cn">${esc(c.title)}</div><div class="cm">${c.time?esc(to12(c.time))+" · ":""}${esc(names[c.owner]||"No owner")}</div>
+    <select data-a="stage" data-id="${esc(c.id)}" aria-label="Stage">${STAGES.map(x=>`<option${x===c.stage?" selected":""}>${x}</option>`).join("")}</select></div>`).join(""):`<div class="empty" style="color:var(--onm)">Nothing planned</div>`}</div>`}).join("");
+  const cur=$("cowner").value;
+  $("cowner").innerHTML=`<option value="">No owner</option>`+sorted(S.team).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  $("cowner").value=cur;
+  if(!$("cdate").value)$("cdate").value=iso(new Date());
+}
+function render(){renderPeople();renderWeek()}
+
+async function load(){
+  if(!sb||busy)return;
+  try{
+    const q=n=>sb.from(n).select("*");
+    const r=await Promise.all([q("mb_team"),q("mb_routine"),q("mb_tasks"),q("mb_content"),q("mb_done")]);
+    const err=r.find(x=>x.error);if(err)throw err.error;
+    S.team=r[0].data;S.routine=r[1].data;S.tasks=r[2].data;S.content=r[3].data;S.done=new Set(r[4].data.map(x=>x.id));
+    status("Live · synced "+new Date().toLocaleTimeString("en-PH",{hour:"numeric",minute:"2-digit"}));render();
+  }catch(e){status(/relation|does not exist|schema cache/i.test(e.message||"")?"Database not set up yet (run team/setup.sql)":"Can't reach the database right now")}
+}
+async function w(fn){
+  if(!sb){status("Saving is off: database not connected");return}
+  busy=true;
+  try{const r=await fn();if(r&&r.error)throw r.error}catch(e){status("Couldn't save, try again")}
+  busy=false;await load();
+}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.tagName==="INPUT"||b.tagName==="SELECT")return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==="dprev")day=add(day,-1);if(a==="dnext")day=add(day,1);if(a==="dtoday")day=new Date();
+  if(a==="wprev")wk=add(wk,-7);if(a==="wnext")wk=add(wk,7);if(a==="wtoday")wk=new Date();
+  if(a==="delp"&&b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sure?";b.style.fontSize="13px";return}
+  if(a==="delp")w(()=>sb.from("mb_team").delete().eq("id",id));
+  if(a==="delr")w(()=>sb.from("mb_routine").delete().eq("id",id));
+  if(a==="delo")w(()=>sb.from("mb_tasks").delete().eq("id",id));
+  if(a==="delc")w(()=>sb.from("mb_content").delete().eq("id",id));
+  render();
+});
+document.addEventListener("change",e=>{const el=e.target,a=el.dataset.a,id=el.dataset.id,d=iso(day);
+  if(a==="tickr")w(()=>el.checked?sb.from("mb_done").upsert({id:`${d}_${id}`,date:d,task:id}):sb.from("mb_done").delete().eq("id",`${d}_${id}`));
+  if(a==="ticko")w(()=>sb.from("mb_tasks").update({done:el.checked}).eq("id",id));
+  if(a==="stage")w(()=>sb.from("mb_content").update({stage:el.value}).eq("id",id));
+});
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
+  if(f.dataset.p){const inp=f.querySelector("input[type=text]"),daily=f.querySelector("input[type=checkbox]").checked,title=inp.value.trim();if(!title)return;inp.value="";
+    w(()=>daily?sb.from("mb_routine").insert({person:f.dataset.p,title,ord:Date.now()}):sb.from("mb_tasks").insert({person:f.dataset.p,title,date:iso(day),done:false}))}
+  if(f.id==="teamform"){const name=$("tname").value.trim();if(!name)return;const role=$("trole").value.trim();f.reset();w(()=>sb.from("mb_team").insert({name,role,ord:Date.now()}))}
+  if(f.id==="cform"){const title=$("ctitle").value.trim();if(!title)return;const row={date:$("cdate").value,type:$("ctype").value,title,time:$("ctime").value,owner:$("cowner").value||null,stage:"Idea"};$("ctitle").value="";$("ctime").value="";w(()=>sb.from("mb_content").insert(row))}
+});
+
+render();
+try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){status("Database library didn't load")}
+load();
+setInterval(()=>{if(document.visibilityState==="visible")load()},15000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load()});
+}
+</script>
+</body>
+</html>
