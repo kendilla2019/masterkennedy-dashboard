@@ -174,6 +174,20 @@ td.wc .as{height:100%;min-height:36px;margin:0;display:flex;flex-direction:colum
 .pp button{opacity:.4;border:2px solid transparent;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;background:var(--pc);color:var(--pi)}
 .pp button.on{opacity:1;border-color:#fff;box-shadow:0 0 0 2px var(--pc)}
 .pp button.none{background:transparent;border:1px dashed var(--line2);color:var(--mute)}
+.ahead,.arow{display:grid;grid-template-columns:minmax(140px,1.3fr) minmax(110px,1fr) minmax(0,2fr) 110px 100px;gap:12px;align-items:center}
+.ahead{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:6px 0}
+.arow{padding:10px 0;border-top:1px solid var(--line)}
+.ast{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap;border:1px solid var(--line)}
+.ast.ok{background:rgba(43,227,139,.14);color:var(--ok);border-color:rgba(43,227,139,.35)}
+.ast.late,.ast.notyet{background:rgba(255,176,32,.14);color:var(--warn);border-color:rgba(255,176,32,.35)}
+.ast.absent{background:rgba(255,46,77,.16);color:var(--red2);border-color:rgba(255,46,77,.45)}
+.ast.off,.ast.waiting{color:var(--mute)}
+.dots{display:flex;gap:4px;flex-wrap:nowrap}
+.dd{display:inline-block;width:14px;height:14px;border-radius:4px;background:#1a2550;vertical-align:-2px;flex:none}
+.dd.ok{background:var(--ok)}.dd.late{background:var(--warn)}.dd.absent{background:var(--red)}.dd.off{background:#2a3560}.dd.notyet,.dd.waiting{background:transparent;border:1px dashed var(--line2)}.dd.na{background:transparent}
+.cnts{display:flex;flex-direction:column;font-size:12px;color:var(--mute)}
+.cnts .wl{color:var(--warn);font-weight:700}.cnts .wa{color:var(--red2);font-weight:700}
+@media(max-width:900px){.ahead{display:none}.arow{grid-template-columns:minmax(0,1fr) auto;gap:8px}.arow .dots{grid-column:1/-1}.arow .cnts{flex-direction:row;gap:10px}.dd{width:12px;height:12px}}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:linear-gradient(135deg,#ff4a64,#d81e3c);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;display:none;z-index:9;box-shadow:0 10px 30px -10px var(--red)}
 .mob-status{display:none;font-size:12px;color:var(--mute);align-items:center;gap:8px;margin-bottom:10px}
 @media(max-width:1100px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -210,7 +224,9 @@ td.wc .as{height:100%;min-height:36px;margin:0;display:flex;flex-direction:colum
 {
 const SUPABASE_URL='https://lljdjeztpwxreywyodda.supabase.co';
 const SUPABASE_KEY='sb_publishable_YIdyGcgt7mVF9r1KPu8n-g_L1yh3znV';
-const START_TIME="09:00";           // after this, time in counts as late
+let START_TIME="09:00";             // after this, time in counts as late (editable in Team tab)
+let OFF_DAYS=[0];                  // 0=Sun ... 6=Sat, editable in Team tab
+const GRACE=60;                    // minutes after start before someone counts as absent today
 const GOALS={Reel:30,Vlog:30};      // per month, Master Baccarat
 const KINDS={MB:["Reel","Vlog","Live","Replay","Content","NBA React","NBA Edit","Plan"],NS:["Testimonial","Reel","Talk","Vlog","Video"]};
 const KC={Reel:"#ff3b4e",Vlog:"#2f7bff",Live:"#ff2d6f",Replay:"#a259ff",Content:"#19c3e6",Testimonial:"#ffb020",Talk:"#2fd27f",Video:"#6aa6ff","NBA React":"#ff8a3d","NBA Edit":"#ffc24d",Plan:"#8e9cc8"};
@@ -271,6 +287,40 @@ const list=(arr,showDate=true,empty="Nothing here yet.")=>arr.length?arr.map(p=>
 const posted=(kind,brand="MB")=>S.posts.filter(p=>p.brand===brand&&p.kind===kind&&p.stage==="Posted"&&inMonth(p.date)).length;
 
 function attFor(pid,d){return S.att.find(a=>a.person===pid&&a.date===d)}
+function dayStatus(p,ds){
+  const created=String(p.created_at||"").slice(0,10);if(!created||ds<created){if(!attFor(p.id,ds))return null}
+  const t=today();if(ds>t)return null;
+  const a=attFor(p.id,ds);
+  if(a)return isLate(a.time_in)?"late":"ok";
+  if(OFF_DAYS.includes(pd(ds).getDay()))return "off";
+  if(ds<t)return "absent";
+  const n=new Date(),[h,m]=START_TIME.split(":").map(Number),mins=n.getHours()*60+n.getMinutes()-(h*60+m);
+  return mins>GRACE?"absent":mins>0?"notyet":"waiting";
+}
+function attBoard(){
+  const tm=sortedTeam(),t=today();if(!tm.length)return `<div class="card empty">Add your team in the Team tab.</div>`;
+  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return iso(d)});
+  const mk=t.slice(0,7),mDays=[...Array(new Date().getDate())].map((_,i)=>iso(new Date(new Date().getFullYear(),new Date().getMonth(),i+1)));
+  const LBL={ok:"On time",late:"Late",absent:"Absent",off:"Day off",notyet:"Not in yet",waiting:"Not started"};
+  let sum={ok:0,late:0,absent:0,out:0};
+  const rows=tm.map(p=>{
+    const a=attFor(p.id,t),st=dayStatus(p,t)||"waiting";
+    const n=new Date(),[h,m]=START_TIME.split(":").map(Number),lateBy=a?Math.max(0,(new Date(a.time_in).getHours()*60+new Date(a.time_in).getMinutes())-(h*60+m)):Math.max(0,n.getHours()*60+n.getMinutes()-(h*60+m));
+    if(st==="ok")sum.ok++;if(st==="late")sum.late++;if(st==="absent")sum.absent++;if(a&&a.time_out)sum.out++;
+    const ms=mDays.map(d=>dayStatus(p,d)),L=ms.filter(x=>x==="late").length,A=ms.filter(x=>x==="absent").length;
+    let pill=`<span class="ast ${st}">${LBL[st]}${st==="late"?` · ${lateBy} min`:""}${st==="notyet"?` · ${lateBy} min`:""}</span>`;
+    const tm2=a?`<span class="meta">${esc(clock(a.time_in))}${a.time_out?" – "+esc(clock(a.time_out)):""}</span>`:"";
+    const btn=!a?`<button class="btn blue sm" data-a="tin" data-id="${esc(p.id)}">Time in</button>`:!a.time_out?`<button class="btn red sm" data-a="tout" data-id="${esc(a.id)}">Time out</button>`:`<span class="meta">Done</span>`;
+    const dots=days.map(d=>{const x=dayStatus(p,d);return `<i class="dd ${x||"na"}" title="${esc(dshort(d)+": "+(x?LBL[x]:"–"))}"></i>`}).join("");
+    return `<div class="arow"><div class="row" style="gap:10px;flex-wrap:nowrap"><div class="av" style="width:36px;height:36px;font-size:14px;border-radius:10px;background:${pcol(p)};color:${inkOn(pcol(p))}">${esc(p.name[0])}</div><div><div class="pn">${esc(p.name)}</div>${tm2}</div></div>
+    <div>${pill}</div><div class="dots" aria-label="Last 14 days">${dots}</div>
+    <div class="cnts"><span class="${L?"wl":""}">${L} late</span><span class="${A?"wa":""}">${A} absent</span></div><div style="text-align:right">${btn}</div></div>`}).join("");
+  return `<div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Attendance today</h2><span class="sp"></span>
+  <span class="ast ok">${sum.ok} on time</span><span class="ast late">${sum.late} late</span><span class="ast absent">${sum.absent} absent</span></div>
+  <div class="ahead"><span>Person</span><span>Today</span><span>Last 14 days</span><span>This month</span><span></span></div>${rows}
+  <div class="meta mt">Late = after ${esc(t12(START_TIME))} · absent = no time in by ${esc(t12(`${String(Math.floor((+START_TIME.slice(0,2)*60+ +START_TIME.slice(3)+GRACE)/60)).padStart(2,"0")}:${START_TIME.slice(3)}`))} · days off: ${OFF_DAYS.map(d=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d]).join(", ")||"none"} · change these in Team.
+  <span class="row" style="gap:10px;margin-top:6px"><span><i class="dd ok"></i> on time</span><span><i class="dd late"></i> late</span><span><i class="dd absent"></i> absent</span><span><i class="dd off"></i> day off</span></span></div></div>`;
+}
 function attCard(p){
   const a=attFor(p.id,today());
   let st=`<span class="pill">Not in yet</span>`,btn=`<button class="btn blue" data-a="tin" data-id="${esc(p.id)}">Time in</button>`;
@@ -293,7 +343,7 @@ function vHome(){
    <div class="card kpi" style="--k:var(--blue)"><div class="l">Vlogs</div><div class="v">${v}<small> / ${GOALS.Vlog}</small></div><div class="s">posted this month</div></div>
    <div class="card kpi" style="--k:var(--cyan)"><div class="l">Next live</div><div class="v" style="font-size:24px">${esc(nlTxt)}</div><div class="s">${nl?esc(dshort(nl.date))+(nl.time?" · "+esc(t12(nl.time)):""):"Plan one in Live"}</div></div>
   </div></div>
-  <h2>Time in today</h2><div class="grid g4">${sortedTeam().map(attCard).join("")||`<div class="card empty">Add your team in the Team tab.</div>`}</div>
+  ${attBoard()}
   <div class="grid g2 mt">
    <div class="card"><h2>Uploads today</h2>${list(todays,false,"Nothing planned for today. Add one with + New content.")}</div>
    <div class="card"><h2>Next lives</h2>${list(lives,true,"No live scheduled yet.")}</div>
@@ -392,6 +442,10 @@ function vTeam(){
     <form class="row mt" data-f="task" data-p="${esc(p.id)}"><input class="inp sp" placeholder="Add a daily task" required><button class="btn sm blue">Add</button></form></div>`}).join("");
   return `<div class="hd"><div><h1>Team</h1><div class="sub">Attendance for ${esc(mlabel())} and everyone's daily checklist. Late = time in after ${esc(t12(START_TIME))}.</div></div>${mnav()}</div>
   <div class="card"><h2>Attendance</h2><div class="tw"><table><thead><tr><th>Name</th><th>Days in</th><th>Late</th><th>Avg time in</th><th>Today</th></tr></thead><tbody>${rows||`<tr><td colspan="5" class="empty">No team yet.</td></tr>`}</tbody></table></div></div>
+  <div class="card mt"><h2>Attendance rules</h2><form class="row" data-f="rules" style="gap:14px">
+  <label class="row" style="gap:8px">Start time <input class="inp" type="time" id="rstart" value="${esc(START_TIME)}"></label>
+  <span class="row" style="gap:8px">Days off: ${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d,i)=>`<label class="row" style="gap:4px"><input type="checkbox" class="roff" value="${i}" ${OFF_DAYS.includes(i)?"checked":""}> ${d}</label>`).join("")}</span>
+  <button class="btn blue sm">Save rules</button></form><div class="meta mt">Late = time in after the start time. Absent = no time in within 1 hour of start on a work day.</div></div>
   <h2 style="margin-top:22px">Daily tasks</h2><div class="grid g2">${tasks}</div>
   <div class="grid g2 mt"><div class="card"><h2>Time-in log</h2>${log.length?`<div class="tw"><table><tbody>${log.map(x=>`<tr><td>${esc(dshort(x.date))}</td><td><b>${esc(nm[x.person]||"?")}</b></td><td>${esc(clock(x.time_in))}${isLate(x.time_in)?' <span class="pill late">late</span>':""}</td><td>${x.time_out?esc(clock(x.time_out)):"–"}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No time-ins this month yet.</div>`}</div>
   <div class="card"><h2>Add team member</h2><form class="grid" data-f="member" style="gap:10px"><input class="inp" id="mname" placeholder="Name" required><input class="inp" id="mrole" placeholder="Role (e.g. Editor)"><button class="btn blue">Add member</button></form></div></div>`;
@@ -446,6 +500,7 @@ async function load(){
     const r=await Promise.all([sb.from("mb_team").select("*"),sb.from("mb_attendance").select("*").gte("date",since),sb.from("mb_posts").select("*"),sb.from("mb_routine").select("*"),sb.from("mb_done").select("id").gte("date",iso(new Date(Date.now()-864e5*2)))]);
     const e=r.find(x=>x.error);if(e)throw e.error;
     S.team=r[0].data;S.att=r[1].data;S.posts=r[2].data;S.routine=r[3].data;S.done=new Set(r[4].data.map(x=>x.id));
+    try{const c=await sb.from("app_settings").select("value").eq("key","mb_attendance").maybeSingle();if(c.data&&c.data.value){const v=typeof c.data.value==="string"?JSON.parse(c.data.value):c.data.value;if(v.start)START_TIME=v.start;if(Array.isArray(v.off))OFF_DAYS=v.off}}catch(_){}
     st="Live · synced "+new Date().toLocaleTimeString("en-PH",{hour:"numeric",minute:"2-digit"});
     if(!$("dlg").open&&!$("adlg").open&&!document.activeElement?.matches("input,textarea,select"))render();else setStatus(st);
   }catch(e){st=/relation|does not exist|schema cache|column/i.test(e.message||"")?"Database not set up: run team/setup.sql in Supabase":"Can't reach the database";render()}
@@ -516,6 +571,8 @@ document.addEventListener("submit",e=>{
     $("dlg").close();
     w(()=>editing?sb.from("mb_posts").update(row).eq("id",editing.id):sb.from("mb_posts").insert(row),"Saved");return}
   e.preventDefault();
+  if(f.dataset.f==="rules"){const st=$("rstart").value||"09:00",off=[...f.querySelectorAll(".roff:checked")].map(x=>+x.value);START_TIME=st;OFF_DAYS=off;
+    w(()=>sb.from("app_settings").upsert({key:"mb_attendance",value:JSON.stringify({start:st,off})}),"Rules saved");return}
   if(f.dataset.f==="task"){const inp=f.querySelector("input"),title=inp.value.trim();if(!title)return;inp.value="";w(()=>sb.from("mb_routine").insert({person:f.dataset.p,title,ord:Date.now()}))}
   if(f.dataset.f==="member"){const name=$("mname").value.trim(),role=$("mrole").value.trim();if(!name)return;w(()=>sb.from("mb_team").insert({name,role,ord:Date.now()}),"Added "+name)}
 });
