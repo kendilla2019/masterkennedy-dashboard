@@ -240,6 +240,7 @@ const PLATS=["FB","TikTok","YouTube","IG"];
 const STAGES=["Idea","Script","Shoot","Edit","Ready","Posted"];
 const ICONS={
 home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+att:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 reel:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M10 9l5 3-5 3z"/>',
 vlog:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
@@ -247,10 +248,10 @@ live:'<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3
 ns:'<path d="M4 20V4l16 16V4"/>',
 team:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.9 3.1-6 7-6s7 2.1 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.5 4 2.5 4 6"/>'
 };
-const TABS=[["cal","Calendar","cal"],["home","Home","home"],["reels","Reels","reel"],["vlogs","Vlogs","vlog"],["live","Live","live"],["ns","Nextstack","ns"],["team","Team","team"]];
+const TABS=[["cal","Calendar","cal"],["home","Attendance","att"],["reels","Reels","reel"],["vlogs","Vlogs","vlog"],["live","Live","live"],["ns","Nextstack","ns"],["team","Team","team"]];
 const S={team:[],att:[],posts:[],routine:[],done:new Set()};
 let calView="week",wk0=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d})(),cell=null;
-let sb=null,tab=(["home","cal","reels","vlogs","live","ns","team"].includes(location.hash.slice(1))?location.hash.slice(1):"cal"),month=new Date(),calBrand="All",busy=false,editing=null;
+let sb=null,tab=(["home","cal","reels","vlogs","live","ns","team"].includes(location.hash.slice(1))?location.hash.slice(1):location.hash==="#attendance"?"home":"cal"),month=new Date(),calBrand="All",busy=false,editing=null;
 month.setDate(1);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -336,14 +337,16 @@ function vHome(){
   const r=posted("Reel"),v=posted("Vlog");
   const tm=sortedTeam(),inNow=tm.filter(p=>{const a=attFor(p.id,t);return a&&!a.time_out}).length;
   const nl=lives[0];let nlTxt="None set";if(nl){const dt=pd(nl.date);if(nl.time){const[h,m]=nl.time.split(":").map(Number);dt.setHours(h,m)}const hrs=Math.round((dt-new Date())/36e5);nlTxt=hrs<1?"Soon":hrs<48?`In ${hrs}h`:`In ${Math.round(hrs/24)}d`}
-  return `<div class="hero"><div class="card"><div class="meta" style="letter-spacing:.14em;text-transform:uppercase;font-weight:700">${esc(new Date().toLocaleDateString("en-PH",{weekday:"long",month:"long",day:"numeric"}))}</div><div class="clock mt" id="clk"></div><div class="row mt"><button class="btn blue" data-a="new">+ New content</button><button class="btn" data-a="tab" data-t="cal">Open calendar</button></div></div>
+  return `<div class="hd"><div><h1>Attendance</h1><div class="sub">Who's in, who's late and who's absent, at a glance.</div></div><button class="btn ghost sm" data-a="tab" data-t="team">Attendance rules</button></div>
+  ${attBoard()}
+  <div class="hero mt"><div class="card"><div class="meta" style="letter-spacing:.14em;text-transform:uppercase;font-weight:700">${esc(new Date().toLocaleDateString("en-PH",{weekday:"long",month:"long",day:"numeric"}))}</div><div class="clock mt" id="clk"></div><div class="row mt"><button class="btn blue" data-a="new">+ New content</button><button class="btn" data-a="tab" data-t="cal">Open calendar</button></div></div>
   <div class="kpis">
    <div class="card kpi" style="--k:var(--ok)"><div class="l">Team in</div><div class="v">${inNow}<small> / ${tm.length}</small></div><div class="s">timed in right now</div></div>
    <div class="card kpi" style="--k:var(--red)"><div class="l">Reels</div><div class="v">${r}<small> / ${GOALS.Reel}</small></div><div class="s">posted this month</div></div>
    <div class="card kpi" style="--k:var(--blue)"><div class="l">Vlogs</div><div class="v">${v}<small> / ${GOALS.Vlog}</small></div><div class="s">posted this month</div></div>
    <div class="card kpi" style="--k:var(--cyan)"><div class="l">Next live</div><div class="v" style="font-size:24px">${esc(nlTxt)}</div><div class="s">${nl?esc(dshort(nl.date))+(nl.time?" · "+esc(t12(nl.time)):""):"Plan one in Live"}</div></div>
   </div></div>
-  ${attBoard()}
+
   <div class="grid g2 mt">
    <div class="card"><h2>Uploads today</h2>${list(todays,false,"Nothing planned for today. Add one with + New content.")}</div>
    <div class="card"><h2>Next lives</h2>${list(lives,true,"No live scheduled yet.")}</div>
