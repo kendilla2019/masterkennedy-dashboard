@@ -234,6 +234,10 @@ let START_TIME="09:00";             // after this, time in counts as late (edita
 let OFF_DAYS=[0];                  // 0=Sun ... 6=Sat, editable in Team tab
 let PS={};                         // per-person schedule {id:{start,off}}
 const startOf=id=>(PS[id]&&PS[id].start)||START_TIME;
+const endOf=id=>(PS[id]&&PS[id].end)||"18:00";
+const mm=t=>{const[h,m]=String(t).split(":").map(Number);return h*60+(m||0)};
+const tmin=ts=>{const d=new Date(ts);return d.getHours()*60+d.getMinutes()};
+const earlyBy=(a,id)=>a&&a.time_out?Math.max(0,mm(endOf(id))-tmin(a.time_out)):0;
 const offOf=id=>(PS[id]&&Array.isArray(PS[id].off))?PS[id].off:OFF_DAYS;
 const GRACE=60;                    // minutes after start before someone counts as absent today
 const GOALS={Reel:30,Vlog:30};      // per month, Master Baccarat
@@ -319,16 +323,20 @@ function attBoard(){
     if(st==="ok")sum.ok++;if(st==="late")sum.late++;if(st==="absent")sum.absent++;if(a&&a.time_out)sum.out++;
     const ms=mDays.map(d=>dayStatus(p,d)),L=ms.filter(x=>x==="late").length,A=ms.filter(x=>x==="absent").length;
     let pill=`<span class="ast ${st}">${LBL[st]}${st==="late"?` · ${lateBy} min`:""}${st==="notyet"?` · ${lateBy} min`:""}</span>`;
+    const eb=earlyBy(a,p.id),nowM=n.getHours()*60+n.getMinutes();
+    if(eb>0)pill+=` <span class="ast late">Left early · ${eb} min</span>`;
+    else if(a&&!a.time_out&&nowM>mm(endOf(p.id))+60)pill+=` <span class="ast absent">No time out</span>`;
+    const E=mDays.filter(d=>earlyBy(attFor(p.id,d),p.id)>0).length;
     const tm2=a?`<span class="meta">${esc(clock(a.time_in))}${a.time_out?" – "+esc(clock(a.time_out)):""}</span>`:"";
     const btn=!a?`<button class="btn blue sm" data-a="tin" data-id="${esc(p.id)}">Time in</button>`:!a.time_out?`<button class="btn red sm" data-a="tout" data-id="${esc(a.id)}">Time out</button>`:`<span class="meta">Done</span>`;
     const dots=days.map(d=>{const x=dayStatus(p,d);return `<i class="dd ${x||"na"}" title="${esc(dshort(d)+": "+(x?LBL[x]:"–"))}"></i>`}).join("");
-    return `<div class="arow"><div class="row" style="gap:10px;flex-wrap:nowrap"><div class="av" style="width:36px;height:36px;font-size:14px;border-radius:10px;background:${pcol(p)};color:${inkOn(pcol(p))}">${esc(p.name[0])}</div><div><div class="pn">${esc(p.name)}</div><div class="meta">Starts ${esc(t12(startOf(p.id)))}${a?" · in "+esc(clock(a.time_in))+(a.time_out?" – "+esc(clock(a.time_out)):""):""}</div></div></div>
+    return `<div class="arow"><div class="row" style="gap:10px;flex-wrap:nowrap"><div class="av" style="width:36px;height:36px;font-size:14px;border-radius:10px;background:${pcol(p)};color:${inkOn(pcol(p))}">${esc(p.name[0])}</div><div><div class="pn">${esc(p.name)}</div><div class="meta">${esc(t12(startOf(p.id)).replace(":00",""))}–${esc(t12(endOf(p.id)).replace(":00",""))}${a?" · in "+esc(clock(a.time_in))+(a.time_out?" – "+esc(clock(a.time_out)):""):""}</div></div></div>
     <div>${pill}</div><div class="dots" aria-label="Last 14 days">${dots}</div>
-    <div class="cnts"><span class="${L?"wl":""}">${L} late</span><span class="${A?"wa":""}">${A} absent</span></div><div style="text-align:right">${btn}</div></div>`}).join("");
+    <div class="cnts"><span class="${L?"wl":""}">${L} late</span><span class="${E?"wl":""}">${E} left early</span><span class="${A?"wa":""}">${A} absent</span></div><div style="text-align:right">${btn}</div></div>`}).join("");
   return `<div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Attendance today</h2><span class="sp"></span>
   <span class="ast ok">${sum.ok} on time</span><span class="ast late">${sum.late} late</span><span class="ast absent">${sum.absent} absent</span></div>
   <div class="ahead"><span>Person</span><span>Today</span><span>Last 14 days</span><span>This month</span><span></span></div>${rows}
-  <div class="meta mt">Late = after each person's start time · absent = no time in within 1 hour of their start on a work day · set schedules in Team.
+  <div class="meta mt">Late = time in after their start · left early = time out before their end · absent = no time in within 1 hour of their start on a work day · set schedules in Team.
   <span class="row" style="gap:10px;margin-top:6px"><span><i class="dd ok"></i> on time</span><span><i class="dd late"></i> late</span><span><i class="dd absent"></i> absent</span><span><i class="dd off"></i> day off</span></span></div></div>`;
 }
 function attCard(p){
@@ -442,10 +450,10 @@ function vNS(){
 
 function vTeam(){
   const tm=sortedTeam(),t=today(),mk=mkey();
-  const rows=tm.map(p=>{const a=S.att.filter(x=>x.person===p.id&&String(x.date).startsWith(mk));const late=a.filter(x=>isLate(x.time_in,p.id)).length;
+  const rows=tm.map(p=>{const a=S.att.filter(x=>x.person===p.id&&String(x.date).startsWith(mk));const late=a.filter(x=>isLate(x.time_in,p.id)).length,early=a.filter(x=>earlyBy(x,p.id)>0).length;
     const avg=a.length?Math.round(a.reduce((s,x)=>{const d=new Date(x.time_in);return s+d.getHours()*60+d.getMinutes()},0)/a.length):null;
     const tod=attFor(p.id,t);
-    return `<tr><td><b>${esc(p.name)}</b></td><td class="num">${a.length}</td><td class="num">${late}</td><td class="num">${avg===null?"–":t12(`${Math.floor(avg/60)}:${String(avg%60).padStart(2,"0")}`)}</td><td>${tod?esc(clock(tod.time_in))+(tod.time_out?" – "+esc(clock(tod.time_out)):""):"–"}</td></tr>`}).join("");
+    return `<tr><td><b>${esc(p.name)}</b></td><td class="num">${a.length}</td><td class="num">${late}</td><td class="num">${early}</td><td class="num">${avg===null?"–":t12(`${Math.floor(avg/60)}:${String(avg%60).padStart(2,"0")}`)}</td><td>${tod?esc(clock(tod.time_in))+(tod.time_out?" – "+esc(clock(tod.time_out)):""):"–"}</td></tr>`}).join("");
   const log=S.att.filter(x=>String(x.date).startsWith(mk)).sort((a,b)=>String(b.time_in).localeCompare(String(a.time_in))).slice(0,20);
   const nm=names();
   const tasks=tm.map(p=>{const r=S.routine.filter(x=>x.person===p.id).sort((a,b)=>(a.ord||0)-(b.ord||0));const n=r.filter(x=>S.done.has(t+"_"+x.id)).length;
@@ -453,10 +461,10 @@ function vTeam(){
     <ul class="mt">${r.map(x=>`<li class="t${S.done.has(t+"_"+x.id)?" d":""}"><label><input type="checkbox" data-a="tick" data-id="${esc(x.id)}" ${S.done.has(t+"_"+x.id)?"checked":""}><span>${esc(x.title)}</span></label><button class="x" data-a="delr" data-id="${esc(x.id)}" title="Delete task">×</button></li>`).join("")||`<li class="empty">No daily tasks yet.</li>`}</ul>
     <form class="row mt" data-f="task" data-p="${esc(p.id)}"><input class="inp sp" placeholder="Add a daily task" required><button class="btn sm blue">Add</button></form></div>`}).join("");
   return `<div class="hd"><div><h1>Team</h1><div class="sub">Attendance for ${esc(mlabel())} and everyone's daily checklist. Each person has their own start time below.</div></div>${mnav()}</div>
-  <div class="card"><h2>Attendance</h2><div class="tw"><table><thead><tr><th>Name</th><th>Days in</th><th>Late</th><th>Avg time in</th><th>Today</th></tr></thead><tbody>${rows||`<tr><td colspan="5" class="empty">No team yet.</td></tr>`}</tbody></table></div></div>
-  <div class="card mt"><h2>Work schedules</h2><form data-f="rules"><div class="tw"><table class="sch"><thead><tr><th>Name</th><th>Start time</th><th>Days off</th></tr></thead><tbody>
-  ${tm.map(p=>`<tr data-pid="${esc(p.id)}"><td><b>${esc(p.name)}</b></td><td><input class="inp sst" type="time" value="${esc(startOf(p.id))}"></td><td><div class="row" style="gap:4px;flex-wrap:nowrap">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d,i)=>`<label class="dchk"><input type="checkbox" class="soff" value="${i}" ${offOf(p.id).includes(i)?"checked":""}><span>${d.slice(0,2)}</span></label>`).join("")}</div></td></tr>`).join("")}
-  </tbody></table></div><div class="row mt"><span class="meta">Tick the days each person does NOT work. Late = after their start time. Absent = no time in within 1 hour of their start.</span><span class="sp"></span><button class="btn blue sm">Save schedules</button></div></form></div>
+  <div class="card"><h2>Attendance</h2><div class="tw"><table><thead><tr><th>Name</th><th>Days in</th><th>Late</th><th>Left early</th><th>Avg time in</th><th>Today</th></tr></thead><tbody>${rows||`<tr><td colspan="6" class="empty">No team yet.</td></tr>`}</tbody></table></div></div>
+  <div class="card mt"><h2>Work schedules</h2><form data-f="rules"><div class="tw"><table class="sch"><thead><tr><th>Name</th><th>Time in</th><th>Time out</th><th>Days off</th></tr></thead><tbody>
+  ${tm.map(p=>`<tr data-pid="${esc(p.id)}"><td><b>${esc(p.name)}</b></td><td><input class="inp sst" type="time" value="${esc(startOf(p.id))}"></td><td><input class="inp sen" type="time" value="${esc(endOf(p.id))}"></td><td><div class="row" style="gap:4px;flex-wrap:nowrap">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d,i)=>`<label class="dchk"><input type="checkbox" class="soff" value="${i}" ${offOf(p.id).includes(i)?"checked":""}><span>${d.slice(0,2)}</span></label>`).join("")}</div></td></tr>`).join("")}
+  </tbody></table></div><div class="row mt"><span class="meta">Tick the days each person does NOT work. Late = time in after their start. Left early = time out before their end. Absent = no time in within 1 hour of their start.</span><span class="sp"></span><button class="btn blue sm">Save schedules</button></div></form></div>
   <h2 style="margin-top:22px">Daily tasks</h2><div class="grid g2">${tasks}</div>
   <div class="grid g2 mt"><div class="card"><h2>Time-in log</h2>${log.length?`<div class="tw"><table><tbody>${log.map(x=>`<tr><td>${esc(dshort(x.date))}</td><td><b>${esc(nm[x.person]||"?")}</b></td><td>${esc(clock(x.time_in))}${isLate(x.time_in,x.person)?' <span class="pill late">late</span>':""}</td><td>${x.time_out?esc(clock(x.time_out)):"–"}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No time-ins this month yet.</div>`}</div>
   <div class="card"><h2>Add team member</h2><form class="grid" data-f="member" style="gap:10px"><input class="inp" id="mname" placeholder="Name" required><input class="inp" id="mrole" placeholder="Role (e.g. Editor)"><button class="btn blue">Add member</button></form></div></div>`;
@@ -582,7 +590,7 @@ document.addEventListener("submit",e=>{
     $("dlg").close();
     w(()=>editing?sb.from("mb_posts").update(row).eq("id",editing.id):sb.from("mb_posts").insert(row),"Saved");return}
   e.preventDefault();
-  if(f.dataset.f==="rules"){const ps={};f.querySelectorAll("tr[data-pid]").forEach(tr=>{ps[tr.dataset.pid]={start:tr.querySelector(".sst").value||START_TIME,off:[...tr.querySelectorAll(".soff:checked")].map(x=>+x.value)}});PS=ps;
+  if(f.dataset.f==="rules"){const ps={};f.querySelectorAll("tr[data-pid]").forEach(tr=>{ps[tr.dataset.pid]={start:tr.querySelector(".sst").value||START_TIME,end:tr.querySelector(".sen").value||"18:00",off:[...tr.querySelectorAll(".soff:checked")].map(x=>+x.value)}});PS=ps;
     w(()=>sb.from("app_settings").upsert({key:"mb_attendance",value:JSON.stringify({start:START_TIME,off:OFF_DAYS,people:ps})}),"Schedules saved");return}
   if(f.dataset.f==="task"){const inp=f.querySelector("input"),title=inp.value.trim();if(!title)return;inp.value="";w(()=>sb.from("mb_routine").insert({person:f.dataset.p,title,ord:Date.now()}))}
   if(f.dataset.f==="member"){const name=$("mname").value.trim(),role=$("mrole").value.trim();if(!name)return;w(()=>sb.from("mb_team").insert({name,role,ord:Date.now()}),"Added "+name)}
