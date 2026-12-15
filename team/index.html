@@ -156,6 +156,9 @@ th.tdh .dn{color:var(--red2)}
 td.wc{background:rgba(10,16,36,.6);border:1px solid var(--line);border-radius:10px;height:46px;vertical-align:top;padding:4px;cursor:pointer;position:relative}
 td.wc:hover{border-color:var(--blue)}
 td.tdc{border-color:rgba(255,46,77,.5)}
+.emp{height:100%;min-height:36px;display:grid;place-items:center;color:var(--mute);opacity:.35;font-size:16px}
+td.wc:hover .emp{opacity:.9;color:var(--ink)}
+td.wc .as{height:100%;min-height:36px;margin:0;display:flex;flex-direction:column;justify-content:center;border-radius:7px}
 .plus{display:block;width:100%;border:1px dashed var(--line2);background:transparent;color:var(--mute);border-radius:7px;font-size:13px;line-height:18px;cursor:pointer;opacity:.55}
 .plus:hover{opacity:1;color:var(--ink);border-color:var(--blue)}
 .nm{background:transparent;border:1px solid transparent;border-radius:8px;color:var(--ink);font-weight:700;font-size:16px;padding:4px 6px;width:9em}
@@ -311,7 +314,9 @@ function vWeek(){
     const load={};inWk.forEach(p=>{if(p.owner){load[p.owner]=load[p.owner]||{t:0,max:0,d:{}};const L=load[p.owner];L.t++;L.d[p.date]=(L.d[p.date]||0)+1;L.max=Math.max(L.max,L.d[p.date])}});
     const reels=inWk.filter(p=>p.brand!=="NS"&&p.kind==="Reel").length,isNow=ks.includes(t);
     const head=`<tr><th class="rh"></th>${days.map(d=>`<th class="${iso(d)===t?"tdh":""}"><div class="dn">${d.getDate()}</div><div class="dw">${d.toLocaleDateString("en-PH",{weekday:"short"}).toUpperCase()}</div></th>`).join("")}</tr>`;
-    const body=ROWS.map(r=>`<tr><th class="rh">${r[0]}</th>${ks.map(k=>{const its=inWk.filter(p=>p.date===k&&match(p,r)).sort(byDate);return `<td class="wc${k===t?" tdc":""}" data-a="wcell" data-d="${k}" data-r="${r[0]}">${its.map(p=>{const o=byId[p.owner],c=pcol(o),dn=p.stage==="Posted";return `<button class="as${dn?" dn":""}" style="--pc:${c};--pi:${inkOn(c)}" data-a="wedit" data-id="${esc(p.id)}" title="${esc((o?o.name:"No owner")+" · "+p.title+" · "+p.stage)}"><b>${esc(o?o.name:"No one")}${dn?" ✓":""}</b>${p.title&&p.title!==r[0]?`<span>${esc(p.title)}</span>`:""}</button>`}).join("")}<button class="plus" data-a="wcell" data-d="${k}" data-r="${r[0]}" title="Add someone">+</button></td>`}).join("")}</tr>`).join("");
+    const body=ROWS.map(r=>`<tr><th class="rh">${r[0]}</th>${ks.map(k=>{const its=inWk.filter(p=>p.date===k&&match(p,r)).sort(byDate);const own=its.map(p=>byId[p.owner]).filter(Boolean),cols=own.length?own.map(pcol):["#3a4670"],allDone=its.length&&its.every(p=>p.stage==="Posted"),ttl=(its.find(p=>p.title&&p.title!==r[0])||{}).title||"";
+    const bg=cols.length>1?`linear-gradient(90deg,${cols.map((c,i)=>`${c} ${i/cols.length*100}%,${c} ${(i+1)/cols.length*100}%`).join(",")})`:cols[0];
+    return `<td class="wc${k===t?" tdc":""}" data-a="wcell" data-d="${k}" data-r="${r[0]}">${its.length?`<div class="as${allDone?" dn":""}" style="--pc:${cols[0]};--pi:${inkOn(cols[0])};${allDone?`background:${bg}`:cols.length>1?`background:linear-gradient(rgba(10,16,36,.75),rgba(10,16,36,.75)),${bg};border-style:solid`:""}" title="${esc(its.map(p=>(byId[p.owner]?byId[p.owner].name:"No one")+" · "+p.stage).join(", "))}"><b>${esc(own.length?own.map(o=>o.name).join(" + "):"No one")}${allDone?" ✓":""}</b>${ttl?`<span>${esc(ttl)}</span>`:""}</div>`:`<div class="emp">+</div>`}</td>`}).join("")}</tr>`).join("");
     const over=tm.filter(p=>load[p.id]&&load[p.id].max>2).map(p=>p.name);
     const newMonth=wi===0||days.some(d=>d.getDate()===1);
     const mName=newMonth&&(wi===0?days[0]:days.find(d=>d.getDate()===1)).toLocaleDateString("en-PH",{month:"long",year:"numeric"});
@@ -421,14 +426,17 @@ function openForm(p){
 }
 
 function openCell(o){
-  cell=o;const p=o.id?S.posts.find(x=>x.id===o.id):null;const rname=o.r||(p?(ROWS.find(r=>r[2]==="NS"?p.brand==="NS":r[1]===p.kind)||ROWS[0])[0]:"Reels");
-  cell.r=rname;cell.post=p;cell.owners=new Set(p&&p.owner?[p.owner]:[]);
+  const r=ROWS.find(x=>x[0]===o.r)||ROWS[0];
+  const match=p=>r[2]==="NS"?p.brand==="NS":(p.brand!=="NS"&&p.kind===r[1]);
+  const group=S.posts.filter(p=>p.date===o.d&&match(p));
+  cell={d:o.d,r:r[0],row:r,group,owners:new Set(group.map(p=>p.owner).filter(Boolean))};
+  const ttl=(group.find(p=>p.title&&p.title!==r[0])||{}).title||"",done=group.length&&group.every(p=>p.stage==="Posted");
   const f=$("aform");
-  f.innerHTML=`<h3>${esc(rname)} · ${esc(dshort(o.d||p.date))}</h3>
-  <div class="full"><label>Who</label><div class="pp mt" id="ppick">${sortedTeam().map(t=>{const c=pcol(t);return `<button type="button" class="${cell.owners.has(t.id)?"on":""}" style="--pc:${c};--pi:${inkOn(c)}" data-a="pick" data-id="${esc(t.id)}">${esc(t.name)}</button>`}).join("")}<button type="button" class="none${!cell.owners.size?" on":""}" data-a="pick" data-id="">Nobody</button></div><div class="meta mt">Tap more than one name to give the job to several people.</div></div>
-  <label class="full">What (optional)<input id="atitle" value="${esc(p&&p.title!==rname?p.title:"")}" placeholder="e.g. Bankroll rule #3"></label>
-  <label class="full" style="flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)"><input type="checkbox" id="adone" ${p&&p.stage==="Posted"?"checked":""} style="width:20px;height:20px"> Done / posted</label>
-  <div class="acts">${p?`<button type="button" class="btn ghost" data-a="adel" style="color:var(--red);margin-right:auto">Remove</button><button type="button" class="btn ghost" data-a="afull">More details</button>`:""}<button type="button" class="btn ghost" data-a="aclose">Cancel</button><button type="submit" class="btn blue">Save</button></div>`;
+  f.innerHTML=`<h3>${esc(r[0])} · ${esc(dshort(o.d))}</h3>
+  <div class="full"><label>Who</label><div class="pp mt" id="ppick">${sortedTeam().map(t=>{const c=pcol(t);return `<button type="button" class="${cell.owners.has(t.id)?"on":""}" style="--pc:${c};--pi:${inkOn(c)}" data-a="pick" data-id="${esc(t.id)}">${esc(t.name)}</button>`}).join("")}<button type="button" class="none${!cell.owners.size?" on":""}" data-a="pick" data-id="">Nobody</button></div><div class="meta mt">Tap more than one name if several people share this job.</div></div>
+  <label class="full">What (optional)<input id="atitle" value="${esc(ttl)}" placeholder="e.g. Bankroll rule #3"></label>
+  <label class="full" style="flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)"><input type="checkbox" id="adone" ${done?"checked":""} style="width:20px;height:20px"> Done / posted</label>
+  <div class="acts">${group.length?`<button type="button" class="btn ghost" data-a="adel" style="color:var(--red);margin-right:auto">Clear box</button>${group.length===1?`<button type="button" class="btn ghost" data-a="afull">More details</button>`:""}`:""}<button type="button" class="btn ghost" data-a="aclose">Cancel</button><button type="submit" class="btn blue">Save</button></div>`;
   $("adlg").showModal();
 }
 async function load(){
@@ -465,12 +473,12 @@ document.addEventListener("click",e=>{
   if(a==="wnext"){wk0=new Date(wk0);wk0.setDate(wk0.getDate()+7);render();return}
   if(a==="wmore"){WEEKS+=4;render();return}
   if(a==="wthis"){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));wk0=d;render();return}
-  if(a==="wedit"){e.stopPropagation();openCell({id:b.dataset.id});return}
+  
   if(a==="wcell"){openCell({d:b.dataset.d,r:b.dataset.r});return}
   if(a==="pick"){const id=b.dataset.id;if(!id)cell.owners.clear();else cell.owners.has(id)?cell.owners.delete(id):cell.owners.add(id);[...$("ppick").children].forEach(x=>x.classList.toggle("on",x.dataset.id?cell.owners.has(x.dataset.id):!cell.owners.size));return}
   if(a==="aclose"){$("adlg").close();return}
-  if(a==="afull"){const p=cell.post;$("adlg").close();if(p)openForm(p);return}
-  if(a==="adel"){const id=cell.post.id;$("adlg").close();w(()=>sb.from("mb_posts").delete().eq("id",id),"Removed");return}
+  if(a==="afull"){const p=cell.group[0];$("adlg").close();if(p)openForm(p);return}
+  if(a==="adel"){const ids=cell.group.map(p=>p.id);$("adlg").close();w(()=>sb.from("mb_posts").delete().in("id",ids),"Box cleared");return}
   if(a==="addwant"){const miss=WANT.filter(x=>!S.team.some(p=>p.name.toLowerCase()===x[0].toLowerCase()));w(()=>sb.from("mb_team").insert(miss.map(m=>({name:m[0],role:m[1],ord:m[2]}))),"Team updated");return}
   if(a==="delpost"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to delete";return}$("dlg").close();w(()=>sb.from("mb_posts").delete().eq("id",editing.id),"Deleted");return}
   if(a==="tin"){w(()=>sb.from("mb_attendance").insert({person:id,date:today(),time_in:new Date().toISOString()}),"Timed in");return}
@@ -488,13 +496,20 @@ document.addEventListener("change",e=>{const el=e.target,a=el.dataset.a,id=el.da
 document.addEventListener("submit",e=>{
   const f=e.target;
   if(f.id==="aform"){e.preventDefault();
-    const r=ROWS.find(x=>x[0]===cell.r)||ROWS[0],title=$("atitle").value.trim()||r[0],done=$("adone").checked,p=cell.post;
-    const own=[...cell.owners],stage=done?"Posted":(p&&p.stage!=="Posted"?p.stage:"Idea");
-    const row={owner:own[0]||null,title,stage};if(done&&p)row.posted=p.platforms||[];
-    const base={brand:p?p.brand:r[2],kind:p?p.kind:r[1],date:p?p.date:cell.d,title,stage};
-    const extra=own.slice(1).map(o=>({...base,owner:o}));
+    const r=cell.row,title=$("atitle").value.trim()||r[0],done=$("adone").checked,own=[...cell.owners],g=cell.group;
+    const stageOf=p=>done?"Posted":(p&&p.stage!=="Posted"?p.stage:"Idea");
+    const keep=g.filter(p=>own.includes(p.owner)),drop=g.filter(p=>!own.includes(p.owner)),add=own.filter(o=>!g.some(p=>p.owner===o));
+    // nobody picked: keep one unassigned entry if a title was typed or something existed
+    if(!own.length&&(g.length||$("atitle").value.trim())){const k0=g[0];$("adlg").close();
+      w(async()=>{if(g.length>1){const x=await sb.from("mb_posts").delete().in("id",g.slice(1).map(p=>p.id));if(x.error)return x}
+        return k0?sb.from("mb_posts").update({owner:null,title,stage:stageOf(k0)}).eq("id",k0.id):sb.from("mb_posts").insert({brand:r[2],kind:r[1],date:cell.d,title,stage:stageOf(null),owner:null})},"Saved");return}
     $("adlg").close();
-    w(async()=>{const r1=p?await sb.from("mb_posts").update(row).eq("id",p.id):await sb.from("mb_posts").insert({...base,owner:row.owner});if(r1.error)return r1;if(extra.length)return sb.from("mb_posts").insert(extra)},own.length>1?`Saved for ${own.length} people`:"Saved");return}
+    if(!own.length)return;
+    w(async()=>{
+      if(drop.length){const x=await sb.from("mb_posts").delete().in("id",drop.map(p=>p.id));if(x.error)return x}
+      for(const p of keep){const u={title,stage:stageOf(p)};if(done)u.posted=p.platforms||[];const x=await sb.from("mb_posts").update(u).eq("id",p.id);if(x.error)return x}
+      if(add.length)return sb.from("mb_posts").insert(add.map(o=>({brand:r[2],kind:r[1],date:cell.d,title,stage:stageOf(null),owner:o})));
+    },"Saved");return}
   if(f.id==="pform"){e.preventDefault();
     const row={brand:$("fbrand").value,kind:$("fkind").value,title:$("ftitle").value.trim(),date:$("fdate").value,time:$("ftime").value,owner:$("fowner").value||null,stage:$("fstage").value,platforms:[...f.querySelectorAll(".plats input:checked")].map(x=>x.value),notes:$("fnotes").value.trim(),link:$("flink").value.trim()};
     if(!row.title||!row.date)return;
