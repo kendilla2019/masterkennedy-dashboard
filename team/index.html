@@ -152,8 +152,11 @@ th.tdh .dn{color:var(--red2)}
 td.wc{background:rgba(10,16,36,.6);border:1px solid var(--line);border-radius:10px;height:46px;vertical-align:top;padding:4px;cursor:pointer;position:relative}
 td.wc:hover{border-color:var(--blue)}
 td.tdc{border-color:rgba(255,46,77,.5)}
-.plus{position:absolute;right:6px;bottom:3px;font-size:14px;color:var(--mute);opacity:0}
-td.wc:hover .plus,td.wc:empty .plus{opacity:.6}
+.plus{display:block;width:100%;border:1px dashed var(--line2);background:transparent;color:var(--mute);border-radius:7px;font-size:13px;line-height:18px;cursor:pointer;opacity:.55}
+.plus:hover{opacity:1;color:var(--ink);border-color:var(--blue)}
+.nm{background:transparent;border:1px solid transparent;border-radius:8px;color:var(--ink);font-weight:700;font-size:16px;padding:4px 6px;width:9em}
+.nm:hover{border-color:var(--line2)}
+.nm:focus{outline:none;border-color:var(--blue);background:var(--bg2)}
 .as{display:block;width:100%;text-align:center;border:1.5px dashed var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent);color:var(--ink);border-radius:7px;padding:3px 4px;margin-bottom:3px;cursor:pointer;font-size:12px;line-height:1.2}
 .as b{display:block;font-weight:800;letter-spacing:.03em;text-transform:uppercase;font-size:11px}
 .as span{display:block;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -161,8 +164,8 @@ td.wc:hover .plus,td.wc:empty .plus{opacity:.6}
 .lg{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--pc);color:var(--pi)}
 .lg i{font-style:normal;opacity:.75;margin-left:4px}
 .pp{display:flex;gap:6px;flex-wrap:wrap}
-.pp button{border:2px solid transparent;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;background:var(--pc);color:var(--pi)}
-.pp button.on{border-color:#fff;box-shadow:0 0 0 2px var(--pc)}
+.pp button{opacity:.4;border:2px solid transparent;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;background:var(--pc);color:var(--pi)}
+.pp button.on{opacity:1;border-color:#fff;box-shadow:0 0 0 2px var(--pc)}
 .pp button.none{background:transparent;border:1px dashed var(--line2);color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:linear-gradient(135deg,#ff4a64,#d81e3c);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;display:none;z-index:9;box-shadow:0 10px 30px -10px var(--red)}
 .mob-status{display:none;font-size:12px;color:var(--mute);align-items:center;gap:8px;margin-bottom:10px}
@@ -300,12 +303,12 @@ function vWeek(){
   const reels=inWk.filter(p=>p.brand!=="NS"&&p.kind==="Reel").length;
   const missing=WANT.filter(w=>!S.team.some(p=>p.name.toLowerCase()===w[0].toLowerCase()));
   const head=`<tr><th class="rh"></th>${days.map(d=>`<th class="${iso(d)===t?"tdh":""}"><div class="dn">${d.getDate()}</div><div class="dw">${d.toLocaleDateString("en-PH",{weekday:"short"}).toUpperCase()}</div></th>`).join("")}</tr>`;
-  const body=ROWS.map(r=>`<tr><th class="rh">${r[0]}</th>${ks.map(k=>{const its=inWk.filter(p=>p.date===k&&match(p,r)).sort(byDate);return `<td class="wc${k===t?" tdc":""}" data-a="wcell" data-d="${k}" data-r="${r[0]}">${its.map(p=>{const o=byId[p.owner],c=pcol(o),dn=p.stage==="Posted";return `<button class="as${dn?" dn":""}" style="--pc:${c};--pi:${inkOn(c)}" data-a="wedit" data-id="${esc(p.id)}" title="${esc((o?o.name:"No owner")+" · "+p.title+" · "+p.stage)}"><b>${esc(o?o.name:"No one")}${dn?" ✓":""}</b>${p.title&&p.title!==r[0]?`<span>${esc(p.title)}</span>`:""}</button>`}).join("")}<span class="plus">+</span></td>`}).join("")}</tr>`).join("");
+  const body=ROWS.map(r=>`<tr><th class="rh">${r[0]}</th>${ks.map(k=>{const its=inWk.filter(p=>p.date===k&&match(p,r)).sort(byDate);return `<td class="wc${k===t?" tdc":""}" data-a="wcell" data-d="${k}" data-r="${r[0]}">${its.map(p=>{const o=byId[p.owner],c=pcol(o),dn=p.stage==="Posted";return `<button class="as${dn?" dn":""}" style="--pc:${c};--pi:${inkOn(c)}" data-a="wedit" data-id="${esc(p.id)}" title="${esc((o?o.name:"No owner")+" · "+p.title+" · "+p.stage)}"><b>${esc(o?o.name:"No one")}${dn?" ✓":""}</b>${p.title&&p.title!==r[0]?`<span>${esc(p.title)}</span>`:""}</button>`}).join("")}<button class="plus" data-a="wcell" data-d="${k}" data-r="${r[0]}" title="Add someone">+</button></td>`}).join("")}</tr>`).join("");
   const over=tm.filter(p=>load[p.id]&&load[p.id].max>2).map(p=>p.name);
   return `<div class="hd"><div><h1>Team calendar</h1><div class="sub">Like your Excel sheet: tap a box to assign someone. Tap a name to edit it or mark it done.</div></div><div class="row">${calSwitch()}<div class="mnav"><button class="btn sm" data-a="wprev" aria-label="Previous week">‹</button><b>${esc(days[0].toLocaleDateString("en-PH",{month:"short",day:"numeric"}))} – ${esc(days[6].toLocaleDateString("en-PH",{month:"short",day:"numeric"}))}</b><button class="btn sm" data-a="wnext" aria-label="Next week">›</button><button class="btn sm ghost" data-a="wthis">This week</button></div></div></div>
   ${missing.length?`<div class="card" style="margin-bottom:14px;border-color:var(--warn)"><div class="row"><span>Your sheet uses <b>${missing.map(m=>esc(m[0])).join(", ")}</b>, who aren't in the team yet.</span><span class="sp"></span><button class="btn blue sm" data-a="addwant">Add them</button></div></div>`:""}
   <div class="card"><div class="tw"><table class="wk">${head}${body}</table></div>
-  <div class="row mt" style="gap:8px">${tm.map(p=>{const c=pcol(p),L=load[p.id];return `<span class="lg" style="--pc:${c};--pi:${inkOn(c)}">${esc(p.name)} <i>${L?L.t:0}</i></span>`}).join("")}<span class="sp"></span><span class="meta">Reels this week: <b style="color:${reels>=7?"var(--ok)":"var(--red2)"}">${reels} / 7</b></span></div>
+  <div class="row mt" style="gap:8px">${tm.map(p=>{const c=pcol(p),L=load[p.id];return `<button class="lg" style="--pc:${c};--pi:${inkOn(c)};border:0;cursor:pointer" data-a="tab" data-t="team" title="Edit names in Team">${esc(p.name)} <i>${L?L.t:0}</i></button>`}).join("")}<span class="sp"></span><span class="meta">Reels this week: <b style="color:${reels>=7?"var(--ok)":"var(--red2)"}">${reels} / 7</b></span></div>
   ${over.length?`<div class="meta mt" style="color:var(--warn)">Heavy day: ${over.map(esc).join(", ")} has 3+ jobs on one day. Try to keep it to 2.</div>`:""}</div>`;
 }
 function vMonth(){
@@ -364,7 +367,7 @@ function vTeam(){
   const log=S.att.filter(x=>String(x.date).startsWith(mk)).sort((a,b)=>String(b.time_in).localeCompare(String(a.time_in))).slice(0,20);
   const nm=names();
   const tasks=tm.map(p=>{const r=S.routine.filter(x=>x.person===p.id).sort((a,b)=>(a.ord||0)-(b.ord||0));const n=r.filter(x=>S.done.has(t+"_"+x.id)).length;
-    return `<div class="card"><div class="row"><div class="av" style="width:34px;height:34px;font-size:15px">${esc(p.name[0])}</div><b>${esc(p.name)}</b><span class="sp"></span><span class="meta">${n}/${r.length} today</span><button class="x" title="Remove ${esc(p.name)}" data-a="delp" data-id="${esc(p.id)}">×</button></div>
+    return `<div class="card"><div class="row"><div class="av" style="width:34px;height:34px;font-size:15px">${esc(p.name[0])}</div><input class="nm" data-a="rename" data-id="${esc(p.id)}" value="${esc(p.name)}" aria-label="Name" title="Tap to edit the name"><span class="sp"></span><span class="meta">${n}/${r.length} today</span><button class="x" title="Remove ${esc(p.name)}" data-a="delp" data-id="${esc(p.id)}">×</button></div>
     <ul class="mt">${r.map(x=>`<li class="t${S.done.has(t+"_"+x.id)?" d":""}"><label><input type="checkbox" data-a="tick" data-id="${esc(x.id)}" ${S.done.has(t+"_"+x.id)?"checked":""}><span>${esc(x.title)}</span></label><button class="x" data-a="delr" data-id="${esc(x.id)}" title="Delete task">×</button></li>`).join("")||`<li class="empty">No daily tasks yet.</li>`}</ul>
     <form class="row mt" data-f="task" data-p="${esc(p.id)}"><input class="inp sp" placeholder="Add a daily task" required><button class="btn sm blue">Add</button></form></div>`}).join("");
   return `<div class="hd"><div><h1>Team</h1><div class="sub">Attendance for ${esc(mlabel())} and everyone's daily checklist. Late = time in after ${esc(t12(START_TIME))}.</div></div>${mnav()}</div>
@@ -404,10 +407,10 @@ function openForm(p){
 
 function openCell(o){
   cell=o;const p=o.id?S.posts.find(x=>x.id===o.id):null;const rname=o.r||(p?(ROWS.find(r=>r[2]==="NS"?p.brand==="NS":r[1]===p.kind)||ROWS[0])[0]:"Reels");
-  cell.r=rname;cell.post=p;cell.owner=p?p.owner:null;
+  cell.r=rname;cell.post=p;cell.owners=new Set(p&&p.owner?[p.owner]:[]);
   const f=$("aform");
   f.innerHTML=`<h3>${esc(rname)} · ${esc(dshort(o.d||p.date))}</h3>
-  <div class="full"><label>Who</label><div class="pp mt" id="ppick">${sortedTeam().map(t=>{const c=pcol(t);return `<button type="button" class="${t.id===cell.owner?"on":""}" style="--pc:${c};--pi:${inkOn(c)}" data-a="pick" data-id="${esc(t.id)}">${esc(t.name)}</button>`}).join("")}<button type="button" class="none${!cell.owner?" on":""}" data-a="pick" data-id="">Nobody</button></div></div>
+  <div class="full"><label>Who</label><div class="pp mt" id="ppick">${sortedTeam().map(t=>{const c=pcol(t);return `<button type="button" class="${cell.owners.has(t.id)?"on":""}" style="--pc:${c};--pi:${inkOn(c)}" data-a="pick" data-id="${esc(t.id)}">${esc(t.name)}</button>`}).join("")}<button type="button" class="none${!cell.owners.size?" on":""}" data-a="pick" data-id="">Nobody</button></div><div class="meta mt">Tap more than one name to give the job to several people.</div></div>
   <label class="full">What (optional)<input id="atitle" value="${esc(p&&p.title!==rname?p.title:"")}" placeholder="e.g. Bankroll rule #3"></label>
   <label class="full" style="flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)"><input type="checkbox" id="adone" ${p&&p.stage==="Posted"?"checked":""} style="width:20px;height:20px"> Done / posted</label>
   <div class="acts">${p?`<button type="button" class="btn ghost" data-a="adel" style="color:var(--red);margin-right:auto">Remove</button><button type="button" class="btn ghost" data-a="afull">More details</button>`:""}<button type="button" class="btn ghost" data-a="aclose">Cancel</button><button type="submit" class="btn blue">Save</button></div>`;
@@ -448,7 +451,7 @@ document.addEventListener("click",e=>{
   if(a==="wthis"){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));wk0=d;render();return}
   if(a==="wedit"){e.stopPropagation();openCell({id:b.dataset.id});return}
   if(a==="wcell"){openCell({d:b.dataset.d,r:b.dataset.r});return}
-  if(a==="pick"){cell.owner=b.dataset.id||null;[...$("ppick").children].forEach(x=>x.classList.toggle("on",x===b));return}
+  if(a==="pick"){const id=b.dataset.id;if(!id)cell.owners.clear();else cell.owners.has(id)?cell.owners.delete(id):cell.owners.add(id);[...$("ppick").children].forEach(x=>x.classList.toggle("on",x.dataset.id?cell.owners.has(x.dataset.id):!cell.owners.size));return}
   if(a==="aclose"){$("adlg").close();return}
   if(a==="afull"){const p=cell.post;$("adlg").close();if(p)openForm(p);return}
   if(a==="adel"){const id=cell.post.id;$("adlg").close();w(()=>sb.from("mb_posts").delete().eq("id",id),"Removed");return}
@@ -462,6 +465,7 @@ document.addEventListener("click",e=>{
   if(a==="delr"){w(()=>sb.from("mb_routine").delete().eq("id",id));return}
 });
 document.addEventListener("change",e=>{const el=e.target,a=el.dataset.a,id=el.dataset.id,t=today();
+  if(a==="rename"){const v=el.value.trim();if(v)w(()=>sb.from("mb_team").update({name:v}).eq("id",id),"Name saved");return}
   if(a==="stage")w(()=>sb.from("mb_posts").update({stage:el.value}).eq("id",id));
   if(a==="tick")w(()=>el.checked?sb.from("mb_done").upsert({id:`${t}_${id}`,date:t,task:id}):sb.from("mb_done").delete().eq("id",`${t}_${id}`));
 });
@@ -469,10 +473,12 @@ document.addEventListener("submit",e=>{
   const f=e.target;
   if(f.id==="aform"){e.preventDefault();
     const r=ROWS.find(x=>x[0]===cell.r)||ROWS[0],title=$("atitle").value.trim()||r[0],done=$("adone").checked,p=cell.post;
-    const row={owner:cell.owner,title,stage:done?"Posted":(p&&p.stage!=="Posted"?p.stage:"Idea")};
-    if(done&&p)row.posted=p.platforms||[];
+    const own=[...cell.owners],stage=done?"Posted":(p&&p.stage!=="Posted"?p.stage:"Idea");
+    const row={owner:own[0]||null,title,stage};if(done&&p)row.posted=p.platforms||[];
+    const base={brand:p?p.brand:r[2],kind:p?p.kind:r[1],date:p?p.date:cell.d,title,stage};
+    const extra=own.slice(1).map(o=>({...base,owner:o}));
     $("adlg").close();
-    w(()=>p?sb.from("mb_posts").update(row).eq("id",p.id):sb.from("mb_posts").insert({...row,brand:r[2],kind:r[1],date:cell.d}),"Saved");return}
+    w(async()=>{const r1=p?await sb.from("mb_posts").update(row).eq("id",p.id):await sb.from("mb_posts").insert({...base,owner:row.owner});if(r1.error)return r1;if(extra.length)return sb.from("mb_posts").insert(extra)},own.length>1?`Saved for ${own.length} people`:"Saved");return}
   if(f.id==="pform"){e.preventDefault();
     const row={brand:$("fbrand").value,kind:$("fkind").value,title:$("ftitle").value.trim(),date:$("fdate").value,time:$("ftime").value,owner:$("fowner").value||null,stage:$("fstage").value,platforms:[...f.querySelectorAll(".plats input:checked")].map(x=>x.value),notes:$("fnotes").value.trim(),link:$("flink").value.trim()};
     if(!row.title||!row.date)return;
