@@ -143,6 +143,27 @@ form.f input:focus,form.f select:focus,form.f textarea:focus,.inp:focus{outline:
 form.f .plats{display:flex;gap:14px;flex-wrap:wrap}
 form.f .plats label{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px;text-transform:none;letter-spacing:0;font-weight:500}
 .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+table.wk{border-collapse:separate;border-spacing:4px;min-width:760px;table-layout:fixed}
+table.wk th,table.wk td{border:0;padding:0;white-space:normal}
+table.wk th{text-align:center;padding:6px 0}
+table.wk .rh{width:104px;text-align:left;font:700 11px Orbitron,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--blue2);padding:0 8px;position:sticky;left:0;background:#0b1230;z-index:1}
+.dn{font:800 18px Orbitron,sans-serif}.dw{font-size:10px;letter-spacing:.14em;color:var(--mute);font-weight:700}
+th.tdh .dn{color:var(--red2)}
+td.wc{background:rgba(10,16,36,.6);border:1px solid var(--line);border-radius:10px;height:46px;vertical-align:top;padding:4px;cursor:pointer;position:relative}
+td.wc:hover{border-color:var(--blue)}
+td.tdc{border-color:rgba(255,46,77,.5)}
+.plus{position:absolute;right:6px;bottom:3px;font-size:14px;color:var(--mute);opacity:0}
+td.wc:hover .plus,td.wc:empty .plus{opacity:.6}
+.as{display:block;width:100%;text-align:center;border:1.5px dashed var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent);color:var(--ink);border-radius:7px;padding:3px 4px;margin-bottom:3px;cursor:pointer;font-size:12px;line-height:1.2}
+.as b{display:block;font-weight:800;letter-spacing:.03em;text-transform:uppercase;font-size:11px}
+.as span{display:block;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as.dn{background:var(--pc);border-style:solid;color:var(--pi)}
+.lg{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--pc);color:var(--pi)}
+.lg i{font-style:normal;opacity:.75;margin-left:4px}
+.pp{display:flex;gap:6px;flex-wrap:wrap}
+.pp button{border:2px solid transparent;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;background:var(--pc);color:var(--pi)}
+.pp button.on{border-color:#fff;box-shadow:0 0 0 2px var(--pc)}
+.pp button.none{background:transparent;border:1px dashed var(--line2);color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:linear-gradient(135deg,#ff4a64,#d81e3c);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;display:none;z-index:9;box-shadow:0 10px 30px -10px var(--red)}
 .mob-status{display:none;font-size:12px;color:var(--mute);align-items:center;gap:8px;margin-bottom:10px}
 @media(max-width:1100px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -171,6 +192,7 @@ form.f .plats label{flex-direction:row;align-items:center;gap:6px;color:var(--in
 </main>
 </div>
 <dialog id="dlg"><form class="f" id="pform" method="dialog"></form></dialog>
+<dialog id="adlg"><form class="f" id="aform" method="dialog"></form></dialog>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -180,8 +202,14 @@ const SUPABASE_URL='https://lljdjeztpwxreywyodda.supabase.co';
 const SUPABASE_KEY='sb_publishable_YIdyGcgt7mVF9r1KPu8n-g_L1yh3znV';
 const START_TIME="09:00";           // after this, time in counts as late
 const GOALS={Reel:30,Vlog:30};      // per month, Master Baccarat
-const KINDS={MB:["Reel","Vlog","Live","Replay","Content"],NS:["Testimonial","Reel","Talk","Vlog","Video"]};
-const KC={Reel:"#ff3b4e",Vlog:"#2f7bff",Live:"#ff2d6f",Replay:"#a259ff",Content:"#19c3e6",Testimonial:"#ffb020",Talk:"#2fd27f",Video:"#6aa6ff"};
+const KINDS={MB:["Reel","Vlog","Live","Replay","Content","NBA React","NBA Edit","Plan"],NS:["Testimonial","Reel","Talk","Vlog","Video"]};
+const KC={Reel:"#ff3b4e",Vlog:"#2f7bff",Live:"#ff2d6f",Replay:"#a259ff",Content:"#19c3e6",Testimonial:"#ffb020",Talk:"#2fd27f",Video:"#6aa6ff","NBA React":"#ff8a3d","NBA Edit":"#ffc24d",Plan:"#8e9cc8"};
+const ROWS=[["Reels","Reel","MB"],["Vlog edit","Vlog","MB"],["Live","Live","MB"],["NBA react","NBA React","MB"],["NBA edit","NBA Edit","MB"],["Nextstack","Video","NS"],["Plan","Plan","MB"],["Relive","Replay","MB"]];
+const PCOL={master:"#ff2e4d",kennedy:"#ff2e4d",jonas:"#4c8dff",edgie:"#f4b38a",tan:"#4fd16a",jhoeriz:"#b27cff",alfred:"#33d6ff",marc:"#ffb020"};
+const PAL=["#33d6ff","#ffb020","#ff7ad9","#9be15d","#7aa2ff","#ff8a3d"];
+const pcol=p=>{if(!p)return "#3a4670";const k=String(p.name||"").trim().toLowerCase();if(PCOL[k])return PCOL[k];let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const inkOn=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (r*299+g*587+b*114)/1000>150?"#111":"#fff"};
+const WANT=[["Master","Owner",0],["Edgie","",5],["Tan","",6]];
 const PLATS=["FB","TikTok","YouTube","IG"];
 const STAGES=["Idea","Script","Shoot","Edit","Ready","Posted"];
 const ICONS={
@@ -195,6 +223,7 @@ team:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.9 3.1-6 7-6s7 2.1 7 6M16
 };
 const TABS=[["home","Home","home"],["cal","Calendar","cal"],["reels","Reels","reel"],["vlogs","Vlogs","vlog"],["live","Live","live"],["ns","Nextstack","ns"],["team","Team","team"]];
 const S={team:[],att:[],posts:[],routine:[],done:new Set()};
+let calView="week",wk0=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d})(),cell=null;
 let sb=null,tab="home",month=new Date(),calBrand="All",busy=false,editing=null;
 month.setDate(1);
 const $=id=>document.getElementById(id);
@@ -261,7 +290,25 @@ function vHome(){
   </div>`;
 }
 
-function vCal(){
+function vCal(){return calView==="week"?vWeek():vMonth()}
+function calSwitch(){return `<div class="fl">${[["week","Week"],["month","Month"]].map(([k,l])=>`<button class="fb${calView===k?" on":""}" data-a="cview" data-v="${k}">${l}</button>`).join("")}</div>`}
+function vWeek(){
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(wk0);d.setDate(d.getDate()+i);return d}),t=today(),tm=sortedTeam(),byId=Object.fromEntries(S.team.map(p=>[p.id,p]));
+  const ks=days.map(iso),inWk=S.posts.filter(p=>ks.includes(p.date));
+  const match=(p,r)=>r[2]==="NS"?p.brand==="NS":(p.brand!=="NS"&&p.kind===r[1]);
+  const load={};inWk.forEach(p=>{if(p.owner){load[p.owner]=load[p.owner]||{t:0,max:0,d:{}};const L=load[p.owner];L.t++;L.d[p.date]=(L.d[p.date]||0)+1;L.max=Math.max(L.max,L.d[p.date])}});
+  const reels=inWk.filter(p=>p.brand!=="NS"&&p.kind==="Reel").length;
+  const missing=WANT.filter(w=>!S.team.some(p=>p.name.toLowerCase()===w[0].toLowerCase()));
+  const head=`<tr><th class="rh"></th>${days.map(d=>`<th class="${iso(d)===t?"tdh":""}"><div class="dn">${d.getDate()}</div><div class="dw">${d.toLocaleDateString("en-PH",{weekday:"short"}).toUpperCase()}</div></th>`).join("")}</tr>`;
+  const body=ROWS.map(r=>`<tr><th class="rh">${r[0]}</th>${ks.map(k=>{const its=inWk.filter(p=>p.date===k&&match(p,r)).sort(byDate);return `<td class="wc${k===t?" tdc":""}" data-a="wcell" data-d="${k}" data-r="${r[0]}">${its.map(p=>{const o=byId[p.owner],c=pcol(o),dn=p.stage==="Posted";return `<button class="as${dn?" dn":""}" style="--pc:${c};--pi:${inkOn(c)}" data-a="wedit" data-id="${esc(p.id)}" title="${esc((o?o.name:"No owner")+" · "+p.title+" · "+p.stage)}"><b>${esc(o?o.name:"No one")}${dn?" ✓":""}</b>${p.title&&p.title!==r[0]?`<span>${esc(p.title)}</span>`:""}</button>`}).join("")}<span class="plus">+</span></td>`}).join("")}</tr>`).join("");
+  const over=tm.filter(p=>load[p.id]&&load[p.id].max>2).map(p=>p.name);
+  return `<div class="hd"><div><h1>Team calendar</h1><div class="sub">Like your Excel sheet: tap a box to assign someone. Tap a name to edit it or mark it done.</div></div><div class="row">${calSwitch()}<div class="mnav"><button class="btn sm" data-a="wprev" aria-label="Previous week">‹</button><b>${esc(days[0].toLocaleDateString("en-PH",{month:"short",day:"numeric"}))} – ${esc(days[6].toLocaleDateString("en-PH",{month:"short",day:"numeric"}))}</b><button class="btn sm" data-a="wnext" aria-label="Next week">›</button><button class="btn sm ghost" data-a="wthis">This week</button></div></div></div>
+  ${missing.length?`<div class="card" style="margin-bottom:14px;border-color:var(--warn)"><div class="row"><span>Your sheet uses <b>${missing.map(m=>esc(m[0])).join(", ")}</b>, who aren't in the team yet.</span><span class="sp"></span><button class="btn blue sm" data-a="addwant">Add them</button></div></div>`:""}
+  <div class="card"><div class="tw"><table class="wk">${head}${body}</table></div>
+  <div class="row mt" style="gap:8px">${tm.map(p=>{const c=pcol(p),L=load[p.id];return `<span class="lg" style="--pc:${c};--pi:${inkOn(c)}">${esc(p.name)} <i>${L?L.t:0}</i></span>`}).join("")}<span class="sp"></span><span class="meta">Reels this week: <b style="color:${reels>=7?"var(--ok)":"var(--red2)"}">${reels} / 7</b></span></div>
+  ${over.length?`<div class="meta mt" style="color:var(--warn)">Heavy day: ${over.map(esc).join(", ")} has 3+ jobs on one day. Try to keep it to 2.</div>`:""}</div>`;
+}
+function vMonth(){
   const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1).getDay(),n=dim(),t=today();
   const items=S.posts.filter(p=>inMonth(p.date)&&(calBrand==="All"||p.brand===calBrand||(calBrand==="Live"&&(p.kind==="Live"||p.kind==="Replay"))));
   let cells="";
@@ -269,7 +316,7 @@ function vCal(){
   for(let d=1;d<=n;d++){const k=iso(new Date(y,m,d)),its=items.filter(p=>p.date===k).sort(byDate);
     cells+=`<div class="cc${k===t?" td":""}" data-a="newon" data-d="${k}"><div class="cn">${d}</div>${its.slice(0,3).map(p=>`<div class="ce" style="--c:${KC[p.kind]||"#555"}" data-a="edit" data-id="${esc(p.id)}" title="${esc(p.kind+": "+p.title)}">${esc(p.time?t12(p.time)+" ":"")}${esc(p.title)}</div>`).join("")}${its.length>3?`<div class="more">+${its.length-3} more</div>`:""}</div>`}
   return `<div class="hd"><div><h1>Content calendar</h1><div class="sub">Tap a day to plan something. Tap an item to edit it.</div></div>${mnav()}</div>
-  <div class="row" style="margin-bottom:12px"><div class="fl">${["All","MB","NS","Live"].map(b=>`<button class="fb${calBrand===b?" on":""}" data-a="cbrand" data-b="${b}">${b==="MB"?"Master Baccarat":b==="NS"?"Nextstack":b==="Live"?"Lives only":"All"}</button>`).join("")}</div><span class="sp"></span><button class="btn blue" data-a="new">+ New content</button></div>
+  <div class="row" style="margin-bottom:12px">${calSwitch()}<div class="fl">${["All","MB","NS","Live"].map(b=>`<button class="fb${calBrand===b?" on":""}" data-a="cbrand" data-b="${b}">${b==="MB"?"Master Baccarat":b==="NS"?"Nextstack":b==="Live"?"Lives only":"All"}</button>`).join("")}</div><span class="sp"></span><button class="btn blue" data-a="new">+ New content</button></div>
   <div class="card"><div class="cal">${["SUN","MON","TUE","WED","THU","FRI","SAT"].map(x=>`<div class="ch">${x}</div>`).join("")}${cells}</div>
   <div class="row mt" style="font-size:12px;color:var(--mute)">${Object.entries(KC).map(([k,c])=>`<span class="row" style="gap:5px"><i class="dot" style="color:${c}"></i>${k}</span>`).join("")}</div></div>`;
 }
@@ -355,6 +402,17 @@ function openForm(p){
   $("dlg").showModal();
 }
 
+function openCell(o){
+  cell=o;const p=o.id?S.posts.find(x=>x.id===o.id):null;const rname=o.r||(p?(ROWS.find(r=>r[2]==="NS"?p.brand==="NS":r[1]===p.kind)||ROWS[0])[0]:"Reels");
+  cell.r=rname;cell.post=p;cell.owner=p?p.owner:null;
+  const f=$("aform");
+  f.innerHTML=`<h3>${esc(rname)} · ${esc(dshort(o.d||p.date))}</h3>
+  <div class="full"><label>Who</label><div class="pp mt" id="ppick">${sortedTeam().map(t=>{const c=pcol(t);return `<button type="button" class="${t.id===cell.owner?"on":""}" style="--pc:${c};--pi:${inkOn(c)}" data-a="pick" data-id="${esc(t.id)}">${esc(t.name)}</button>`}).join("")}<button type="button" class="none${!cell.owner?" on":""}" data-a="pick" data-id="">Nobody</button></div></div>
+  <label class="full">What (optional)<input id="atitle" value="${esc(p&&p.title!==rname?p.title:"")}" placeholder="e.g. Bankroll rule #3"></label>
+  <label class="full" style="flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)"><input type="checkbox" id="adone" ${p&&p.stage==="Posted"?"checked":""} style="width:20px;height:20px"> Done / posted</label>
+  <div class="acts">${p?`<button type="button" class="btn ghost" data-a="adel" style="color:var(--red);margin-right:auto">Remove</button><button type="button" class="btn ghost" data-a="afull">More details</button>`:""}<button type="button" class="btn ghost" data-a="aclose">Cancel</button><button type="submit" class="btn blue">Save</button></div>`;
+  $("adlg").showModal();
+}
 async function load(){
   if(!sb||busy)return;
   try{
@@ -363,7 +421,7 @@ async function load(){
     const e=r.find(x=>x.error);if(e)throw e.error;
     S.team=r[0].data;S.att=r[1].data;S.posts=r[2].data;S.routine=r[3].data;S.done=new Set(r[4].data.map(x=>x.id));
     st="Live · synced "+new Date().toLocaleTimeString("en-PH",{hour:"numeric",minute:"2-digit"});
-    if(!$("dlg").open&&!document.activeElement?.matches("input,textarea,select"))render();else setStatus(st);
+    if(!$("dlg").open&&!$("adlg").open&&!document.activeElement?.matches("input,textarea,select"))render();else setStatus(st);
   }catch(e){st=/relation|does not exist|schema cache|column/i.test(e.message||"")?"Database not set up: run team/setup.sql in Supabase":"Can't reach the database";render()}
 }
 async function w(fn,ok){
@@ -384,6 +442,17 @@ document.addEventListener("click",e=>{
   if(a==="new"){openForm({kind:b.dataset.k,brand:b.dataset.b||(b.dataset.k&&!KINDS.MB.includes(b.dataset.k)?"NS":"MB")});return}
   if(a==="newon"){openForm({date:b.dataset.d,kind:b.dataset.k,brand:b.dataset.b||"MB"});return}
   if(a==="close"){$("dlg").close();return}
+  if(a==="cview"){calView=b.dataset.v;render();return}
+  if(a==="wprev"){wk0=new Date(wk0);wk0.setDate(wk0.getDate()-7);render();return}
+  if(a==="wnext"){wk0=new Date(wk0);wk0.setDate(wk0.getDate()+7);render();return}
+  if(a==="wthis"){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));wk0=d;render();return}
+  if(a==="wedit"){e.stopPropagation();openCell({id:b.dataset.id});return}
+  if(a==="wcell"){openCell({d:b.dataset.d,r:b.dataset.r});return}
+  if(a==="pick"){cell.owner=b.dataset.id||null;[...$("ppick").children].forEach(x=>x.classList.toggle("on",x===b));return}
+  if(a==="aclose"){$("adlg").close();return}
+  if(a==="afull"){const p=cell.post;$("adlg").close();if(p)openForm(p);return}
+  if(a==="adel"){const id=cell.post.id;$("adlg").close();w(()=>sb.from("mb_posts").delete().eq("id",id),"Removed");return}
+  if(a==="addwant"){const miss=WANT.filter(x=>!S.team.some(p=>p.name.toLowerCase()===x[0].toLowerCase()));w(()=>sb.from("mb_team").insert(miss.map(m=>({name:m[0],role:m[1],ord:m[2]}))),"Team updated");return}
   if(a==="delpost"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to delete";return}$("dlg").close();w(()=>sb.from("mb_posts").delete().eq("id",editing.id),"Deleted");return}
   if(a==="tin"){w(()=>sb.from("mb_attendance").insert({person:id,date:today(),time_in:new Date().toISOString()}),"Timed in");return}
   if(a==="tout"){w(()=>sb.from("mb_attendance").update({time_out:new Date().toISOString()}).eq("id",id),"Timed out");return}
@@ -398,6 +467,12 @@ document.addEventListener("change",e=>{const el=e.target,a=el.dataset.a,id=el.da
 });
 document.addEventListener("submit",e=>{
   const f=e.target;
+  if(f.id==="aform"){e.preventDefault();
+    const r=ROWS.find(x=>x[0]===cell.r)||ROWS[0],title=$("atitle").value.trim()||r[0],done=$("adone").checked,p=cell.post;
+    const row={owner:cell.owner,title,stage:done?"Posted":(p&&p.stage!=="Posted"?p.stage:"Idea")};
+    if(done&&p)row.posted=p.platforms||[];
+    $("adlg").close();
+    w(()=>p?sb.from("mb_posts").update(row).eq("id",p.id):sb.from("mb_posts").insert({...row,brand:r[2],kind:r[1],date:cell.d}),"Saved");return}
   if(f.id==="pform"){e.preventDefault();
     const row={brand:$("fbrand").value,kind:$("fkind").value,title:$("ftitle").value.trim(),date:$("fdate").value,time:$("ftime").value,owner:$("fowner").value||null,stage:$("fstage").value,platforms:[...f.querySelectorAll(".plats input:checked")].map(x=>x.value),notes:$("fnotes").value.trim(),link:$("flink").value.trim()};
     if(!row.title||!row.date)return;
